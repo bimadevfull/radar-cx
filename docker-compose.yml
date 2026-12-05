@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: radarcx-postgres
+    environment:
+      POSTGRES_DB: radarcx
+      POSTGRES_USER: radarcx
+      POSTGRES_PASSWORD: radarcx
+    ports:
+      - "5432:5432"
+    volumes:
+      - radarcx-data:/var/lib/postgresql/data
+
+volumes:
+  radarcx-data:
