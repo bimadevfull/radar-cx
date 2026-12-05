@@ -39,6 +39,9 @@ O Radar CX resolve essa parte:
 ### Reclamações
 ![Lista de reclamações](docs/imagens/reclamacoes.png)
 
+### Detalhe e andamento da reclamação
+![Detalhe e andamento da reclamação](docs/imagens/detalhe-reclamacao.png)
+
 ### Cadastro de reclamação
 ![Cadastro de reclamação](docs/imagens/nova-reclamacao.png)
 
