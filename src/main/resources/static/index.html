@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel de análise · Radar CX</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/app.css" rel="stylesheet">
+</head>
+<body>
+<div class="app">
+  <nav id="menu" aria-label="Menu principal"></nav>
+
+  <main class="conteudo" id="app" v-cloak>
+    <div class="cabecalho">
+      <div>
+        <h1>Painel de análise</h1>
+        <div class="subtitulo">{{ painel ? painel.periodo : 'Carregando...' }} · reclamações registradas pelo SAC</div>
+      </div>
+      <div class="d-flex gap-2 align-items-end flex-wrap">
+        <div>
+          <label class="rotulo-campo" for="mes">Mês</label>
+          <select id="mes" class="form-select" v-model="mesSelecionado" @change="carregar">
+            <option v-for="m in meses" :key="m.valor" :value="m.valor">{{ m.nome }}</option>
+          </select>
+        </div>
+        <a :href="linkPdf" target="_blank" class="btn btn-primary">Gerar relatório PDF</a>
+      </div>
+    </div>
+
+    <template v-if="painel">
+      <!-- Números do mês -->
+      <section class="grade-kpi" aria-label="Números do mês">
+        <div class="cartao kpi">
+          <div class="kpi-topo">
+            <span class="rotulo">Reclamações no mês</span>
+            <span class="kpi-icone azul"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          </div>
+          <div class="valor">{{ painel.totalReclamacoes }}</div>
+          <span class="tendencia" :class="classeVariacao">{{ textoVariacao }}</span>
+        </div>
+        <div class="cartao kpi">
+          <div class="kpi-topo">
+            <span class="rotulo">Atendimentos do chatbot</span>
+            <span class="kpi-icone cinza"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01"/></svg></span>
+          </div>
+          <div class="valor">{{ painel.totalAtendimentos === null ? '—' : fmtNumero(painel.totalAtendimentos, 0) }}</div>
+          <div class="extra" v-if="painel.totalAtendimentos !== null">{{ fmtNumero(painel.percentualReclamacoes) }}% viraram reclamação</div>
+          <div class="extra" v-else>preencha em Relatórios (PDF)</div>
+        </div>
+        <div class="cartao kpi">
+          <div class="kpi-topo">
+            <span class="rotulo">Abertas / em andamento</span>
+            <span class="kpi-icone laranja"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          </div>
+          <div class="valor">{{ painel.abertas + painel.emAndamento }}</div>
+          <div class="extra">{{ painel.resolvidas }} resolvidas no mês</div>
+        </div>
+        <div class="cartao kpi">
+          <div class="kpi-topo">
+            <span class="rotulo">Resolvidas no mesmo dia</span>
+            <span class="kpi-icone verde"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span>
+          </div>
+          <div class="valor">{{ painel.percentualResolvidasMesmoDia === null ? '—' : fmtNumero(painel.percentualResolvidasMesmoDia) + '%' }}</div>
+          <div class="extra">das reclamações resolvidas</div>
+        </div>
+      </section>
+
+      <!-- Análise em texto: o lado "interpretativo" do painel -->
+      <section class="grade-3-2">
+        <div class="cartao">
+          <h2>Análise do mês</h2>
+          <p class="desc">Leitura automática dos números: o que mais pesou e o que mudou.</p>
+          <ul class="analise">
+            <li v-for="(frase, i) in painel.analise" :key="i"><span v-html="destacar(frase)"></span></li>
+          </ul>
+        </div>
+        <div class="cartao">
+          <h2>Alertas de repetição</h2>
+          <p class="desc">Mesma loja com o mesmo motivo 3 vezes ou mais no mês: sinal de problema na causa, não só no caso.</p>
+          <div v-for="a in painel.alertas" :key="a.loja + a.motivo" class="alerta-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+            <div><strong>{{ a.loja }}</strong><br>{{ a.motivo }}</div>
+            <span class="qtd">{{ a.quantidade }}</span>
+          </div>
+          <div v-if="!painel.alertas.length" class="sem-alerta">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            Nenhum padrão repetido neste mês.
+          </div>
+        </div>
+      </section>
+
+      <section class="grade-2">
+        <div class="cartao">
+          <h2>Onde aconteceu</h2>
+          <p class="desc">Reclamações por canal de compra</p>
+          <div class="area-grafico"><canvas id="gCanal" role="img" aria-label="Reclamações por canal"></canvas></div>
+        </div>
+        <div class="cartao">
+          <h2>Por grupo de motivo</h2>
+          <p class="desc">Onde está a origem do problema</p>
+          <div class="area-grafico"><canvas id="gGrupo" role="img" aria-label="Reclamações por grupo"></canvas></div>
+        </div>
+      </section>
+
+      <section class="grade-2">
+        <div class="cartao">
+          <h2>Motivos</h2>
+          <p class="desc">Do mais frequente para o menos frequente</p>
+          <div class="area-grafico alta"><canvas id="gMotivo" role="img" aria-label="Reclamações por motivo"></canvas></div>
+        </div>
+        <div class="cartao">
+          <h2>Lojas</h2>
+          <p class="desc">As 10 lojas com mais reclamações, separadas por canal</p>
+          <div class="area-grafico alta"><canvas id="gLoja" role="img" aria-label="Reclamações por loja"></canvas></div>
+        </div>
+      </section>
+
+      <section class="grade-3-2">
+        <div class="cartao">
+          <h2>Evolução</h2>
+          <p class="desc">Total de reclamações nos últimos 6 meses</p>
+          <div class="area-grafico"><canvas id="gEvolucao" role="img" aria-label="Evolução mensal"></canvas></div>
+        </div>
+        <div class="cartao">
+          <div class="cartao-titulo">
+            <div>
+              <h2>Ainda não resolvidas</h2>
+              <p class="desc">Abertas e em andamento, de todos os meses</p>
+            </div>
+            <a href="reclamacoes.html" class="small fw-semibold text-decoration-none">Ver todas</a>
+          </div>
+          <div class="rolagem">
+            <table class="tabela-cx">
+              <thead><tr><th>Aberta em</th><th>Cliente</th><th>Motivo</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr v-for="r in pendentes.slice(0, 6)" :key="r.id" class="clicavel" @click="abrir(r.id)">
+                  <td class="text-nowrap">{{ fmtDataHora(r.dataAbertura) }}</td>
+                  <td>{{ r.cliente }}</td>
+                  <td>{{ r.motivoDescricao }}</td>
+                  <td><span class="badge-cx" :class="classeStatus(r.status)">{{ r.statusDescricao }}</span></td>
+                </tr>
+                <tr v-if="!pendentes.length"><td colspan="4" class="vazio">Tudo resolvido.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </template>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/app.js"></script>
+<script>
+  criarApp('painel', {
+    data() {
+      const meses = ultimosMeses();
+      return { meses, mesSelecionado: meses[0].valor, painel: null, pendentes: [] };
+    },
+    computed: {
+      linkPdf() {
+        const { ano, mes } = lerMes(this.mesSelecionado);
+        return `/api/relatorios/sac.pdf?ano=${ano}&mes=${mes}`;
+      },
+      textoVariacao() {
+        const dif = this.painel.totalReclamacoes - this.painel.totalMesAnterior;
+        if (dif === 0) return '= igual ao mês anterior';
+        return `${dif > 0 ? '▲' : '▼'} ${Math.abs(dif)} vs mês anterior (${this.painel.totalMesAnterior})`;
+      },
+      // Para reclamação, subir é ruim (vermelho) e cair é bom (verde)
+      classeVariacao() {
+        const dif = this.painel.totalReclamacoes - this.painel.totalMesAnterior;
+        return dif > 0 ? 'piorou' : dif < 0 ? 'melhorou' : 'igual';
+      }
+    },
+    mounted() {
+      this.carregar();
+    },
+    methods: {
+      async carregar() {
+        const { ano, mes } = lerMes(this.mesSelecionado);
+        try {
+          // As três chamadas são independentes: Promise.all faz todas ao mesmo tempo
+          const [painel, pendentes, evolucao] = await Promise.all([
+            apiGet(`/api/indicadores/painel?ano=${ano}&mes=${mes}`),
+            apiGet('/api/reclamacoes/pendentes'),
+            apiGet(`/api/indicadores/evolucao?ano=${ano}&mes=${mes}&meses=6`)
+          ]);
+          this.painel = painel;
+          this.pendentes = pendentes;
+          // Os <canvas> só existem depois que o Vue desenha a tela: por isso o $nextTick
+          this.$nextTick(() => this.desenharGraficos(painel, evolucao));
+        } catch (e) {
+          avisar(e.message, 'erro');
+        }
+      },
+      desenharGraficos(p, evolucao) {
+        graficoBarras('gCanal', p.porCanal);
+        graficoBarras('gGrupo', p.porGrupo, CORES.laranja);
+        graficoBarras('gMotivo', p.porMotivo);
+        graficoLojas('gLoja', p.porLoja.slice(0, 10));
+        desenharGrafico('gEvolucao', {
+          type: 'line',
+          data: {
+            labels: evolucao.meses,
+            datasets: [{
+              label: evolucao.titulo, data: evolucao.quantidades, borderColor: CORES.azul,
+              backgroundColor: 'rgba(33, 85, 205, .08)', fill: true, tension: .3, pointRadius: 4, pointBackgroundColor: '#fff', borderWidth: 2.5
+            }]
+          },
+          options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } }
+        });
+      },
+      abrir(id) {
+        location.href = 'reclamacao.html?id=' + id;
+      }
+    }
+  });
+</script>
+</body>
+</html>

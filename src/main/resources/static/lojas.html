@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lojas · Radar CX</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/app.css" rel="stylesheet">
+</head>
+<body>
+<div class="app">
+  <nav id="menu" aria-label="Menu principal"></nav>
+
+  <main class="conteudo" id="app" v-cloak>
+    <div class="cabecalho">
+      <div>
+        <h1>Lojas</h1>
+        <div class="subtitulo">Lojas da rede (fictícias). Uma loja com reclamações não pode ser excluída.</div>
+      </div>
+    </div>
+
+    <div class="grade-2">
+      <section class="cartao">
+        <h2>{{ editandoId ? 'Editar loja' : 'Nova loja' }}</h2>
+        <form class="row g-3" @submit.prevent="salvar">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="nome">Nome *</label>
+            <input id="nome" class="form-control" maxlength="80" v-model="form.nome">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="cidade">Cidade *</label>
+            <input id="cidade" class="form-control" maxlength="60" v-model="form.cidade">
+          </div>
+          <div class="col-12 d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Salvar</button>
+            <button v-if="editandoId" class="btn btn-outline-secondary" type="button" @click="limpar">Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="cartao">
+        <h2>Cadastradas ({{ lojas.length }})</h2>
+        <table class="tabela-cx">
+          <thead><tr><th>Loja</th><th>Cidade</th><th></th></tr></thead>
+          <tbody>
+            <tr v-for="l in lojas" :key="l.id">
+              <td>{{ l.nome }}</td>
+              <td>{{ l.cidade }}</td>
+              <td class="text-end text-nowrap">
+                <button class="btn btn-outline-secondary btn-sm" @click="editar(l)">Editar</button>
+                <button class="btn btn-outline-danger btn-sm ms-1" @click="excluir(l)">Excluir</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="js/app.js"></script>
+<script>
+  criarApp('lojas', {
+    data() {
+      return { lojas: [], form: { nome: '', cidade: '' }, editandoId: null };
+    },
+    mounted() {
+      this.carregar();
+    },
+    methods: {
+      async carregar() {
+        try {
+          this.lojas = await apiGet('/api/lojas');
+        } catch (e) {
+          avisar(e.message, 'erro');
+        }
+      },
+      editar(loja) {
+        this.editandoId = loja.id;
+        this.form = { nome: loja.nome, cidade: loja.cidade };
+      },
+      limpar() {
+        this.editandoId = null;
+        this.form = { nome: '', cidade: '' };
+      },
+      async salvar() {
+        try {
+          if (this.editandoId) {
+            await api('PUT', '/api/lojas/' + this.editandoId, this.form);
+          } else {
+            await api('POST', '/api/lojas', this.form);
+          }
+          avisar('Loja salva.');
+          this.limpar();
+          this.carregar();
+        } catch (e) {
+          avisar(e.message, 'erro');
+        }
+      },
+      async excluir(loja) {
+        if (!confirm(`Excluir a loja ${loja.nome}?`)) return;
+        try {
+          await api('DELETE', '/api/lojas/' + loja.id);
+          avisar('Loja excluída.');
+          this.carregar();
+        } catch (e) {
+          avisar(e.message, 'erro'); // ex.: "tem reclamações registradas"
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>
