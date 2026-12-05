@@ -1,4 +1,4 @@
-# 📡 Radar CX
+#  Radar CX
 
 Sistema para **registrar, acompanhar e analisar reclamações de clientes** de uma rede de supermercados, com **painel de análise** e **relatório mensal em PDF** gerado automaticamente.
 
