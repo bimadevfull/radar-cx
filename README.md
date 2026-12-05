@@ -31,6 +31,26 @@ O Radar CX resolve essa parte:
 | **Relatórios (PDF)** | Completar o fechamento do mês e gerar os PDFs |
 | **Lojas** | Cadastro das lojas |
 
+## 📸 Imagens
+
+### Painel de análise
+![Painel de análise](docs/imagens/painel.png)
+
+### Reclamações
+![Lista de reclamações](docs/imagens/reclamacoes.png)
+
+### Cadastro de reclamação
+![Cadastro de reclamação](docs/imagens/nova-reclamacao.png)
+
+### Lojas
+![Lojas](docs/imagens/lojas.png)
+
+### Relatório SAC (PDF)
+![Relatório SAC em PDF](docs/imagens/relatorio-sac-pdf.png)
+
+### Relatório E-commerce (PDF)
+![Relatório E-commerce em PDF](docs/imagens/relatorio-ecommerce-pdf.png)
+
 ## 🧠 Regras de negócio
 
 **Validação do cadastro**
