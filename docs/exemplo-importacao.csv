@@ -1,0 +1,6 @@
+data;cliente;ticket;loja;canal;motivo;detalhe;pedido
+03/11/2026;Ana;60001;Jardim Primavera;Online;Produto faltando no pedido;Arroz 5 kg;2109001
+04/11/2026 14:30;Bruno;60002;Bela Vista;Presencial;Cobrança / estorno;Troco errado;
+05/11/2026;Carla;60003;E-commerce;Online;Não recebeu código de acesso;Código de verificação não chegou;
+06/11/2026;Diego;60004;Lago Azul;Presencial;Produto com defeito ou estragado;Requeijão;
+07/11/2026;Eduarda;60005;Horizonte;iFood;Atraso na entrega;;2109002
