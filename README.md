@@ -20,9 +20,9 @@ O Radar CX resolve essa parte:
 5. Avisa quando um **padrão se repete**: mesma loja com o mesmo motivo 3 vezes ou mais no mês.
 6. Gera os **relatórios em PDF** (SAC e E-commerce) com um clique.
 
-## 🖥️ Telas
+##  Telas
 
-| Tela | Para quê |
+| Tela |  |
 |---|---|
 | **Painel de análise** | Números do mês, análise automática, alertas, gráficos por canal, grupo, motivo e loja, evolução de 6 meses |
 | **Reclamações** | Lista com filtros (mês, loja, canal, motivo, status, busca), paginação e importação de planilha CSV |
@@ -31,7 +31,7 @@ O Radar CX resolve essa parte:
 | **Relatórios (PDF)** | Completar o fechamento do mês e gerar os PDFs |
 | **Lojas** | Cadastro das lojas |
 
-## 📸 Imagens
+##  Imagens
 
 ### Painel de análise
 ![Painel de análise](docs/imagens/painel.png)
@@ -94,7 +94,7 @@ src/main/java/br/com/radarcx
 src/main/resources/static → telas em Vue 3 (HTML + JS)
 ```
 
-## ▶️ Como rodar
+## Como rodar
 
 Pré-requisito: **Java 21**. Não precisa instalar o Maven.
 
@@ -127,7 +127,7 @@ docker compose up -d
 ./mvnw test
 ```
 
-## 🔌 Exemplos de requisição
+##  Exemplos de requisição
 
 ```bash
 # Cadastrar uma reclamação
@@ -169,10 +169,3 @@ data;cliente;ticket;loja;canal;motivo;detalhe;pedido
 ```
 
 Cada linha passa pelas mesmas validações do cadastro. Tickets repetidos são ignorados e as linhas com erro aparecem na tela.
-
-## 🚀 Próximos passos
-
-- Login com perfis (atendente e CX) usando Spring Security
-- Migrações de banco com Flyway
-- Integração direta com a API do chatbot, sem precisar de CSV
-- Envio automático do relatório por e-mail no fechamento do mês
