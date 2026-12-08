@@ -7,7 +7,7 @@ Sistema para **registrar, acompanhar e analisar reclamações de clientes** de u
 
 ---
 
-## 💡 A ideia
+##  A ideia
 
 No SAC, as reclamações chegam pelo chatbot e são resolvidas na hora: produto com problema, por exemplo, o cliente volta à loja com o produto e a nota fiscal para troca ou estorno. O trabalho mais demorado vem depois: **contar, agrupar e comparar** tudo isso para montar o relatório mensal à mão.
 
@@ -54,7 +54,7 @@ O Radar CX resolve essa parte:
 ### Relatório E-commerce (PDF)
 ![Relatório E-commerce em PDF](docs/imagens/relatorio-ecommerce-pdf.png)
 
-## 🧠 Regras de negócio
+##  Regras de negócio
 
 **Validação do cadastro**
 - Compra **presencial** precisa da **loja**.
@@ -72,7 +72,7 @@ O Radar CX resolve essa parte:
 - **Alerta de repetição:** mesma loja e mesmo motivo, 3 vezes ou mais no mês.
 - **E-commerce:** separa reclamação de *pedido* (entrega, mercadoria, entregador), de *sistema* e do *iFood*.
 
-## 🛠️ Tecnologias
+##  Tecnologias
 
 - **Java 21** e **Spring Boot 4.2**: Spring Web MVC, Spring Data JPA, Bean Validation
 - **Vue 3**, **Bootstrap 5** e **Chart.js** nas telas (por CDN, sem build: o próprio Spring Boot serve as páginas)
