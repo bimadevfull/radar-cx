@@ -1,11 +1,15 @@
-# Gera o RadarCX.exe (com Java embutido) num Windows do GitHub.
-# - Ao criar uma tag v* (ex.: v1.0.0), publica o .zip na página de Releases.
-# - Também pode ser rodado à mão na aba Actions (fica como artefato para baixar).
+# Gera o RadarCX.exe (com Java embutido) num Windows do GitHub e publica em Releases.
+# Roda sozinho sempre que o código muda na branch main (ou à mão, na aba Actions).
 name: Gerar executável Windows
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'pom.xml'
+      - 'scripts/**'
+      - '.github/workflows/windows-exe.yml'
   workflow_dispatch:
 
 permissions:
@@ -37,13 +41,20 @@ jobs:
           path: target/RadarCX-windows.zip
 
       - name: Publicar na página de Releases
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v1.0.0
+          name: Radar CX 1.0.0 (Windows)
+          make_latest: true
           files: target/RadarCX-windows.zip
           body: |
-            Versão para Windows do Radar CX. Não precisa instalar Java.
-            1. Baixe e descompacte o RadarCX-windows.zip
-            2. Abra a pasta RadarCX e dê dois cliques em RadarCX.exe
-            3. O navegador abre sozinho em http://localhost:8080
-            Para desligar, feche a janela preta. Dados fictícios (projeto de portfólio).
+            Versão para Windows do Radar CX. Não precisa instalar Java nem nada.
+
+            1. Baixe o RadarCX-windows.zip (logo abaixo, em Assets)
+            2. Clique com o botão direito > Extrair tudo
+            3. Abra a pasta RadarCX e dê dois cliques em RadarCX.exe
+            4. O sistema abre sozinho numa janela própria
+
+            Para desligar, feche a janela preta. Se o Windows mostrar "O Windows protegeu o computador",
+            clique em Mais informações > Executar assim mesmo.
+            Projeto de portfólio com dados fictícios.

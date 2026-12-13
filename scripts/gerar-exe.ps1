@@ -25,7 +25,8 @@ Copy-Item "target\$jar" target\jpackage-input\
 
 $jpackage = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin\jpackage.exe' } else { 'jpackage' }
 
-# --win-console: mostra uma janela com o log. Fechar a janela desliga o sistema.
+# --win-console: mostra a janela preta com o aviso "não feche". Fechar ela desliga o sistema.
+# --java-options: liga o perfil "desktop" (banco em arquivo + abre a janela do app sozinho).
 & $jpackage --type app-image `
     --name RadarCX `
     --app-version $versao `
@@ -34,6 +35,7 @@ $jpackage = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin\jpackage.exe' } 
     --input target\jpackage-input `
     --main-jar $jar `
     --dest target\dist `
+    --icon scripts\radarcx.ico `
     --win-console `
     --java-options '-Dspring.profiles.active=desktop'
 if ($LASTEXITCODE -ne 0) { throw 'Falha no jpackage.' }
