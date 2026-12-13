@@ -9,7 +9,7 @@ Sistema para **registrar, acompanhar e analisar reclamações de clientes** de u
 
 ##  A ideia
 
-No SAC, as reclamações chegam pelo chatbot e são resolvidas na hora: produto com problema, por exemplo, o cliente volta à loja com o produto e a nota fiscal para troca ou estorno. O trabalho mais demorado vem depois: **contar, agrupar e comparar** tudo isso para montar o relatório mensal à mão.
+Em um SAC, as reclamações chegam pelo chatbot e são resolvidas na hora: produto com problema, por exemplo, o cliente volta à loja com o produto e a nota fiscal para troca ou estorno. O trabalho mais demorado vem depois: **contar, agrupar e comparar** tudo isso para montar o relatório mensal à mão.
 
 O Radar CX resolve essa parte:
 
