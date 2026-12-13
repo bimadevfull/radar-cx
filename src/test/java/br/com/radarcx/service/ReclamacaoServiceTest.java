@@ -1,5 +1,6 @@
 package br.com.radarcx.service;
 
+import br.com.radarcx.config.InicioOperacao;
 import br.com.radarcx.dto.ReclamacaoRequest;
 import br.com.radarcx.dto.ReclamacaoResponse;
 import br.com.radarcx.entity.Canal;
@@ -115,6 +116,20 @@ class ReclamacaoServiceTest {
 
         assertThatThrownBy(() -> service.criar(request(null, Canal.PRESENCIAL, Motivo.QUALIDADE_RUIM, 99L, null)))
                 .isInstanceOf(RecursoNaoEncontradoException.class);
+    }
+
+    @Test
+    void naoAceitaReclamacaoAntesDoInicioDoSistema() {
+        ZoneId zona = ZoneId.of("America/Sao_Paulo");
+        ReclamacaoService comInicio = new ReclamacaoService(reclamacaoRepository, lojaRepository,
+                Clock.fixed(LocalDateTime.of(2026, 12, 13, 10, 0).atZone(zona).toInstant(), zona),
+                new InicioOperacao("2026-12"));
+
+        assertThatThrownBy(() -> comInicio.criar(request(LocalDateTime.of(2026, 11, 30, 18, 0),
+                Canal.ONLINE, Motivo.ATRASO_ENTREGA, null, null)))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessageContaining("começa em dezembro de 2026");
+        verify(reclamacaoRepository, never()).save(any());
     }
 
     // ------------------------------------------------------------ status

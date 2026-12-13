@@ -1,5 +1,6 @@
 package br.com.radarcx.service;
 
+import br.com.radarcx.config.InicioOperacao;
 import br.com.radarcx.dto.Alerta;
 import br.com.radarcx.dto.Contagem;
 import br.com.radarcx.dto.EcommerceResponse;
@@ -15,6 +16,7 @@ import br.com.radarcx.entity.ResumoMensal;
 import br.com.radarcx.entity.StatusReclamacao;
 import br.com.radarcx.repository.ReclamacaoRepository;
 import br.com.radarcx.repository.ResumoMensalRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,13 +53,23 @@ public class IndicadorService {
     private final ReclamacaoRepository reclamacaoRepository;
     private final ResumoMensalRepository resumoMensalRepository;
     private final Clock clock;
+    private final InicioOperacao inicioOperacao;
 
+    @Autowired
     public IndicadorService(ReclamacaoRepository reclamacaoRepository,
                             ResumoMensalRepository resumoMensalRepository,
-                            Clock clock) {
+                            Clock clock,
+                            InicioOperacao inicioOperacao) {
         this.reclamacaoRepository = reclamacaoRepository;
         this.resumoMensalRepository = resumoMensalRepository;
         this.clock = clock;
+        this.inicioOperacao = inicioOperacao;
+    }
+
+    /** Sem mês de início (usado nos testes). */
+    public IndicadorService(ReclamacaoRepository reclamacaoRepository,
+                            ResumoMensalRepository resumoMensalRepository, Clock clock) {
+        this(reclamacaoRepository, resumoMensalRepository, clock, InicioOperacao.semLimite());
     }
 
     // ================================================================== relatório SAC
@@ -141,6 +153,11 @@ public class IndicadorService {
         YearMonth fim = periodoOuAtual(ano, mes);
         int quantidadeMeses = Math.clamp(meses, 2, 12);
         YearMonth inicio = fim.minusMonths(quantidadeMeses - 1L);
+        // Não mostra meses antes do início do sistema (eles estão nos relatórios antigos)
+        YearMonth inicioSistema = inicioOperacao.mes().orElse(inicio);
+        if (inicio.isBefore(inicioSistema) && !inicioSistema.isAfter(fim)) {
+            inicio = inicioSistema;
+        }
 
         Predicate<Reclamacao> filtro = r -> true;
         String titulo = "Total de reclamações";

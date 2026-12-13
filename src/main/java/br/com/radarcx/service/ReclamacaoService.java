@@ -1,5 +1,6 @@
 package br.com.radarcx.service;
 
+import br.com.radarcx.config.InicioOperacao;
 import br.com.radarcx.dto.PaginaResponse;
 import br.com.radarcx.dto.ReclamacaoRequest;
 import br.com.radarcx.dto.ReclamacaoResponse;
@@ -12,6 +13,7 @@ import br.com.radarcx.exception.RecursoNaoEncontradoException;
 import br.com.radarcx.exception.RegraNegocioException;
 import br.com.radarcx.repository.LojaRepository;
 import br.com.radarcx.repository.ReclamacaoRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,14 +36,23 @@ public class ReclamacaoService {
     private final ReclamacaoRepository reclamacaoRepository;
     private final LojaRepository lojaRepository;
     private final Clock clock;
+    private final InicioOperacao inicioOperacao;
 
     // Injeção pelo construtor: dependências explícitas e fáceis de trocar por mocks nos testes
+    @Autowired
     public ReclamacaoService(ReclamacaoRepository reclamacaoRepository,
                              LojaRepository lojaRepository,
-                             Clock clock) {
+                             Clock clock,
+                             InicioOperacao inicioOperacao) {
         this.reclamacaoRepository = reclamacaoRepository;
         this.lojaRepository = lojaRepository;
         this.clock = clock;
+        this.inicioOperacao = inicioOperacao;
+    }
+
+    /** Sem mês de início (usado nos testes). */
+    public ReclamacaoService(ReclamacaoRepository reclamacaoRepository, LojaRepository lojaRepository, Clock clock) {
+        this(reclamacaoRepository, lojaRepository, clock, InicioOperacao.semLimite());
     }
 
     @Transactional
@@ -51,6 +62,7 @@ public class ReclamacaoService {
         if (dataAbertura.isAfter(agora)) {
             throw new RegraNegocioException("A data da reclamação não pode estar no futuro.");
         }
+        validarInicioOperacao(dataAbertura);
         Loja loja = buscarLoja(request.lojaId());
         validarCoerencia(request.canal(), request.motivo(), loja, request.numeroPedido());
 
@@ -72,6 +84,7 @@ public class ReclamacaoService {
         validarCoerencia(request.canal(), request.motivo(), loja, request.numeroPedido());
 
         if (request.dataAbertura() != null) {
+            validarInicioOperacao(request.dataAbertura());
             reclamacao.setDataAbertura(request.dataAbertura());
         }
         reclamacao.setCliente(request.cliente().trim());
@@ -128,6 +141,9 @@ public class ReclamacaoService {
      */
     @Transactional(readOnly = true)
     public YearMonth primeiroMes() {
+        if (inicioOperacao.mes().isPresent()) {
+            return inicioOperacao.mes().get(); // nada pode existir antes dele
+        }
         LocalDateTime primeira = reclamacaoRepository.buscarPrimeiraData();
         return primeira != null ? YearMonth.from(primeira) : YearMonth.now(clock);
     }
@@ -178,6 +194,16 @@ public class ReclamacaoService {
         if (numeroPedido != null && !numeroPedido.isBlank() && !canal.isEcommerce()) {
             throw new RegraNegocioException("Número de pedido só existe em compras online ou iFood.");
         }
+    }
+
+    /** Meses antes do início do sistema ficam nos relatórios antigos (PDF), não aqui. */
+    void validarInicioOperacao(LocalDateTime dataAbertura) {
+        inicioOperacao.mes().ifPresent(inicio -> {
+            if (dataAbertura.isBefore(inicio.atDay(1).atStartOfDay())) {
+                throw new RegraNegocioException("O Radar CX começa em " + IndicadorService.nomeDoMes(inicio).toLowerCase()
+                        + ". Reclamações de meses anteriores ficam nos relatórios antigos.");
+            }
+        });
     }
 
     private void preencherCamposOpcionais(Reclamacao reclamacao, ReclamacaoRequest request, Loja loja) {
