@@ -132,6 +132,20 @@ class ReclamacaoServiceTest {
         verify(reclamacaoRepository, never()).save(any());
     }
 
+    @Test
+    void naoAceitaReclamacaoNumMesQueAindaNaoFoiCriado() {
+        MesService mesService = org.mockito.Mockito.mock(MesService.class);
+        when(mesService.existe(java.time.YearMonth.of(2026, 11))).thenReturn(false);
+        ReclamacaoService comMeses = new ReclamacaoService(reclamacaoRepository, lojaRepository,
+                Clock.fixed(AGORA.atZone(ZoneId.of("America/Sao_Paulo")).toInstant(), ZoneId.of("America/Sao_Paulo")),
+                InicioOperacao.semLimite(), mesService);
+
+        assertThatThrownBy(() -> comMeses.criar(request(null, Canal.ONLINE, Motivo.ATRASO_ENTREGA, null, null)))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessageContaining("ainda não foi criado");
+        verify(reclamacaoRepository, never()).save(any());
+    }
+
     // ------------------------------------------------------------ status
 
     @Test

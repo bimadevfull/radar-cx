@@ -67,6 +67,11 @@ O Radar CX resolve essa parte:
 - Para resolver, é obrigatório descrever **o que foi feito**.
 - Reclamação **resolvida não pode mais ser alterada**.
 
+**Meses**
+- O sistema começa em **dezembro de 2026**. Os meses anteriores ficam nos relatórios antigos, fora do sistema.
+- Quando um mês termina, o botão **Criar mês** abre o próximo (ex.: janeiro de 2027). Não dá para criar meses muito à frente.
+- Só é possível cadastrar ou importar reclamação de um mês que já foi criado.
+
 **Análise**
 - Cada motivo pertence a um **grupo**: pedido e entrega, qualidade do produto, atendimento na loja, pagamento ou plataforma online.
 - **Alerta de repetição:** mesma loja e mesmo motivo, 3 vezes ou mais no mês.

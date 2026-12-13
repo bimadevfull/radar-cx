@@ -17,11 +17,14 @@
         <h1>Relatórios mensais (PDF)</h1>
         <div class="subtitulo">Os números e gráficos saem prontos. Você só completa o que o sistema não sabe e gera o PDF.</div>
       </div>
+      <div class="d-flex gap-2 align-items-end flex-wrap">
+      <button class="btn btn-outline-secondary" @click="criarMes">+ Criar próximo mês</button>
       <label class="small fw-semibold text-secondary">Mês do relatório
         <select class="form-select" v-model="mesSelecionado" @change="carregar">
           <option v-for="m in meses" :key="m.valor" :value="m.valor">{{ m.nome }}</option>
         </select>
       </label>
+      </div>
     </div>
 
     <!-- Passo 1: completar o fechamento -->

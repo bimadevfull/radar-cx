@@ -37,22 +37,31 @@ public class ReclamacaoService {
     private final LojaRepository lojaRepository;
     private final Clock clock;
     private final InicioOperacao inicioOperacao;
+    private final MesService mesService;
 
     // Injeção pelo construtor: dependências explícitas e fáceis de trocar por mocks nos testes
     @Autowired
     public ReclamacaoService(ReclamacaoRepository reclamacaoRepository,
                              LojaRepository lojaRepository,
                              Clock clock,
-                             InicioOperacao inicioOperacao) {
+                             InicioOperacao inicioOperacao,
+                             MesService mesService) {
         this.reclamacaoRepository = reclamacaoRepository;
         this.lojaRepository = lojaRepository;
         this.clock = clock;
         this.inicioOperacao = inicioOperacao;
+        this.mesService = mesService;
     }
 
-    /** Sem mês de início (usado nos testes). */
+    /** Sem controle de meses (usado nos testes). */
     public ReclamacaoService(ReclamacaoRepository reclamacaoRepository, LojaRepository lojaRepository, Clock clock) {
-        this(reclamacaoRepository, lojaRepository, clock, InicioOperacao.semLimite());
+        this(reclamacaoRepository, lojaRepository, clock, InicioOperacao.semLimite(), null);
+    }
+
+    /** Com mês de início, sem controle de meses (usado nos testes). */
+    public ReclamacaoService(ReclamacaoRepository reclamacaoRepository, LojaRepository lojaRepository, Clock clock,
+                             InicioOperacao inicioOperacao) {
+        this(reclamacaoRepository, lojaRepository, clock, inicioOperacao, null);
     }
 
     @Transactional
@@ -63,6 +72,7 @@ public class ReclamacaoService {
             throw new RegraNegocioException("A data da reclamação não pode estar no futuro.");
         }
         validarInicioOperacao(dataAbertura);
+        validarMesCriado(dataAbertura);
         Loja loja = buscarLoja(request.lojaId());
         validarCoerencia(request.canal(), request.motivo(), loja, request.numeroPedido());
 
@@ -85,6 +95,7 @@ public class ReclamacaoService {
 
         if (request.dataAbertura() != null) {
             validarInicioOperacao(request.dataAbertura());
+            validarMesCriado(request.dataAbertura());
             reclamacao.setDataAbertura(request.dataAbertura());
         }
         reclamacao.setCliente(request.cliente().trim());
@@ -135,19 +146,6 @@ public class ReclamacaoService {
                 .stream().map(ReclamacaoResponse::de).toList();
     }
 
-    /**
-     * Mês da reclamação mais antiga. As telas usam para montar a lista de meses:
-     * ela começa no primeiro mês com dados (ou no mês atual, se ainda não tem nenhuma).
-     */
-    @Transactional(readOnly = true)
-    public YearMonth primeiroMes() {
-        if (inicioOperacao.mes().isPresent()) {
-            return inicioOperacao.mes().get(); // nada pode existir antes dele
-        }
-        LocalDateTime primeira = reclamacaoRepository.buscarPrimeiraData();
-        return primeira != null ? YearMonth.from(primeira) : YearMonth.now(clock);
-    }
-
     @Transactional
     public ReclamacaoResponse atualizarStatus(Long id, StatusReclamacao novoStatus, String resolucao) {
         Reclamacao reclamacao = buscarEntidade(id);
@@ -193,6 +191,15 @@ public class ReclamacaoService {
         }
         if (numeroPedido != null && !numeroPedido.isBlank() && !canal.isEcommerce()) {
             throw new RegraNegocioException("Número de pedido só existe em compras online ou iFood.");
+        }
+    }
+
+    /** A reclamação só entra num mês que já foi criado (botão "Criar mês"). */
+    void validarMesCriado(LocalDateTime dataAbertura) {
+        YearMonth mes = YearMonth.from(dataAbertura);
+        if (mesService != null && !mesService.existe(mes)) {
+            throw new RegraNegocioException("O mês de " + IndicadorService.nomeDoMes(mes).toLowerCase()
+                    + " ainda não foi criado. Use o botão \"Criar mês\" antes de cadastrar.");
         }
     }
 

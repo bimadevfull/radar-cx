@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,7 +32,7 @@ import java.util.Random;
  * Popula o banco com dados FICTÍCIOS na primeira vez que a aplicação sobe,
  * para as telas e os relatórios já abrirem com informação.
  *
- * Gera 5 meses fechados + o mês atual até hoje. O Random usa semente fixa:
+ * Gera os meses desde o início do sistema (no máximo 5 para trás) + o mês atual até hoje. O Random usa semente fixa:
  * os números saem sempre iguais, o que ajuda a apresentar o projeto.
  *
  * Só roda com radarcx.dados-exemplo=true (modo demonstração).
@@ -39,6 +40,7 @@ import java.util.Random;
  */
 @Component
 @ConditionalOnProperty(name = "radarcx.dados-exemplo", havingValue = "true")
+@Order(1)
 public class CargaInicialDados implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(CargaInicialDados.class);
@@ -100,6 +102,7 @@ public class CargaInicialDados implements CommandLineRunner {
     private final ReclamacaoRepository reclamacaoRepository;
     private final ResumoMensalRepository resumoMensalRepository;
     private final Clock clock;
+    private final InicioOperacao inicioOperacao;
     private final Random random = new Random(2026);
 
     private int proximoTicket = 50_001;
@@ -108,7 +111,9 @@ public class CargaInicialDados implements CommandLineRunner {
     public CargaInicialDados(LojaRepository lojaRepository,
                              ReclamacaoRepository reclamacaoRepository,
                              ResumoMensalRepository resumoMensalRepository,
-                             Clock clock) {
+                             Clock clock,
+                             InicioOperacao inicioOperacao) {
+        this.inicioOperacao = inicioOperacao;
         this.lojaRepository = lojaRepository;
         this.reclamacaoRepository = reclamacaoRepository;
         this.resumoMensalRepository = resumoMensalRepository;
@@ -138,13 +143,18 @@ public class CargaInicialDados implements CommandLineRunner {
         LocalDateTime agora = LocalDateTime.now(clock);
         YearMonth atual = YearMonth.from(agora);
         int total = 0;
-        for (int i = 5; i >= 1; i--) {
-            YearMonth mes = atual.minusMonths(i);
+        // Nenhum mês antes do início do sistema
+        YearMonth primeiro = atual.minusMonths(5);
+        if (inicioOperacao.mes().isPresent() && primeiro.isBefore(inicioOperacao.mes().get())) {
+            primeiro = inicioOperacao.mes().get();
+        }
+        for (YearMonth mes = primeiro; mes.isBefore(atual); mes = mes.plusMonths(1)) {
             total += gerarMes(mes, lojas, 36 + random.nextInt(16), agora);
-            salvarResumo(mes, i == 1);
+            salvarResumo(mes, mes.equals(atual.minusMonths(1)));
         }
         // Mês atual: proporcional aos dias que já passaram
         total += gerarMes(atual, lojas, Math.max(5, agora.getDayOfMonth() * 42 / 30), agora);
+        salvarResumo(atual, false);
 
         log.info("Dados fictícios carregados: {} lojas e {} reclamações.", lojas.size(), total);
     }

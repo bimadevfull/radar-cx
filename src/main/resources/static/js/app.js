@@ -60,25 +60,26 @@ function classeStatus(status) {
 const NOMES_MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto',
   'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
-// Primeiro mês com reclamação ("2026-12"). Vem da API quando a tela abre (ver criarApp).
-let PRIMEIRO_MES = null;
+// Meses de trabalho criados no sistema ([{ valor: '2026-12', nome: 'Dezembro de 2026' }, ...]).
+// Vêm da API quando a tela abre (ver criarApp).
+let MESES = [];
 
-/**
- * Meses para os campos de seleção, do mais novo para o mais antigo:
- * [{ valor: '2026-12', nome: 'Dezembro de 2026' }, ...]
- * Vai do mês atual até o primeiro mês com dados (no máximo 24 meses).
- */
+/** Meses para os campos de seleção, do mais novo para o mais antigo. */
 function ultimosMeses() {
-  const hoje = new Date();
-  const [anoInicio, mesInicio] = (PRIMEIRO_MES || '').split('-').map(Number);
-  const lista = [];
-  for (let i = 0; i < 24; i++) {
-    const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
-    const antesDoInicio = anoInicio && (d.getFullYear() * 12 + d.getMonth() + 1) < (anoInicio * 12 + mesInicio);
-    if (i > 0 && (antesDoInicio || (!anoInicio && i >= 12))) break;
-    lista.push({ valor: d.getFullYear() + '-' + (d.getMonth() + 1), nome: NOMES_MESES[d.getMonth()] + ' de ' + d.getFullYear() });
+  return MESES.slice();
+}
+
+/** Cria o próximo mês (ex.: depois de fechar dezembro, cria janeiro) e recarrega a tela. */
+async function criarMes() {
+  const ultimo = MESES[0];
+  if (!confirm(`Criar o mês seguinte a ${ultimo ? ultimo.nome : 'hoje'}?`)) return;
+  try {
+    const novo = await api('POST', '/api/meses');
+    avisar(`${novo.nome} criado.`);
+    setTimeout(() => location.reload(), 800);
+  } catch (e) {
+    avisar(e.message, 'erro');
   }
-  return lista;
 }
 
 /** "2026-12" -> { ano: 2026, mes: 12 } */
@@ -207,13 +208,13 @@ async function criarApp(paginaAtual, definicao) {
   montarMenu(paginaAtual);
   configurarGraficos();
   try {
-    PRIMEIRO_MES = (await apiGet('/api/opcoes')).primeiroMes;
+    MESES = await apiGet('/api/meses');
   } catch (e) {
-    // Sem a informação, a lista de meses mostra os últimos 12
+    avisar('Não foi possível carregar os meses: ' + e.message, 'erro');
   }
   const app = Vue.createApp(definicao);
   // Assim os templates podem usar {{ fmtDataHora(...) }}, classeStatus(...), destacar(...) etc.
-  Object.assign(app.config.globalProperties, { fmtData, fmtDataHora, fmtNumero, classeStatus, destacar, avisar });
+  Object.assign(app.config.globalProperties, { fmtData, fmtDataHora, fmtNumero, classeStatus, destacar, avisar, criarMes });
   app.mount('#app');
   return app;
 }

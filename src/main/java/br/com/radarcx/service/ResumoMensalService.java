@@ -3,6 +3,7 @@ package br.com.radarcx.service;
 import br.com.radarcx.dto.ResumoMensalRequest;
 import br.com.radarcx.dto.ResumoMensalResponse;
 import br.com.radarcx.entity.ResumoMensal;
+import br.com.radarcx.exception.RecursoNaoEncontradoException;
 import br.com.radarcx.repository.ResumoMensalRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,12 +28,13 @@ public class ResumoMensalService {
                 .orElse(ResumoMensalResponse.vazio(ano, mes));
     }
 
-    /** Cria se ainda não existe, atualiza se já existe ("upsert"). */
+    /** Atualiza o fechamento de um mês já criado (os meses são criados pela tela "Criar mês"). */
     @Transactional
     public ResumoMensalResponse salvar(int ano, int mes, ResumoMensalRequest request) {
-        YearMonth.of(ano, mes);
+        YearMonth periodo = YearMonth.of(ano, mes);
         ResumoMensal resumo = repository.findByAnoAndMes(ano, mes)
-                .orElseGet(() -> new ResumoMensal(ano, mes));
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "O mês de " + IndicadorService.nomeDoMes(periodo).toLowerCase() + " ainda não foi criado."));
         resumo.setTotalAtendimentos(request.totalAtendimentos());
         resumo.setDiasUteis(request.diasUteis());
         resumo.setDestaques(request.destaques());

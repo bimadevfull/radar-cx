@@ -15,9 +15,10 @@
     <div class="cabecalho">
       <div>
         <h1>Reclamações</h1>
-        <div class="subtitulo">Cadastro e acompanhamento. Clique numa linha para ver ou mudar o status.</div>
+        <div class="subtitulo">Mês aberto mais recente: <strong>{{ meses.length ? meses[0].nome : '—' }}</strong>. Clique numa linha para ver ou mudar o status.</div>
       </div>
       <div class="d-flex gap-2 flex-wrap">
+        <button class="btn btn-outline-secondary" @click="criarMes">+ Criar mês</button>
         <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalImportar">Importar planilha (CSV)</button>
         <a href="reclamacao-form.html" class="btn btn-primary">+ Nova reclamação</a>
       </div>
@@ -38,7 +39,7 @@
       <div class="col-6 col-lg-2">
         <label class="form-label small fw-semibold" for="fMes">Mês</label>
         <select id="fMes" class="form-select" v-model="filtro.mes">
-          <option value="">Todos os meses</option>
+          <option value="">Todos os meses criados</option>
           <option v-for="m in meses" :key="m.valor" :value="m.valor">{{ m.nome }}</option>
         </select>
       </div>
