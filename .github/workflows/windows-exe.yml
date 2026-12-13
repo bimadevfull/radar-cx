@@ -1,0 +1,49 @@
+# Gera o RadarCX.exe (com Java embutido) num Windows do GitHub.
+# - Ao criar uma tag v* (ex.: v1.0.0), publica o .zip na página de Releases.
+# - Também pode ser rodado à mão na aba Actions (fica como artefato para baixar).
+name: Gerar executável Windows
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Testes e build
+        run: .\mvnw.cmd -B package
+
+      - name: Gerar o .exe com jpackage
+        shell: pwsh
+        run: .\scripts\gerar-exe.ps1 -SemBuild
+
+      - name: Guardar o .zip como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: RadarCX-windows
+          path: target/RadarCX-windows.zip
+
+      - name: Publicar na página de Releases
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/RadarCX-windows.zip
+          body: |
+            Versão para Windows do Radar CX. Não precisa instalar Java.
+            1. Baixe e descompacte o RadarCX-windows.zip
+            2. Abra a pasta RadarCX e dê dois cliques em RadarCX.exe
+            3. O navegador abre sozinho em http://localhost:8080
+            Para desligar, feche a janela preta. Dados fictícios (projeto de portfólio).
