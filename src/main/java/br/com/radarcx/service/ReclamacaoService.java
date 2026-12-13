@@ -122,6 +122,16 @@ public class ReclamacaoService {
                 .stream().map(ReclamacaoResponse::de).toList();
     }
 
+    /**
+     * Mês da reclamação mais antiga. As telas usam para montar a lista de meses:
+     * ela começa no primeiro mês com dados (ou no mês atual, se ainda não tem nenhuma).
+     */
+    @Transactional(readOnly = true)
+    public YearMonth primeiroMes() {
+        LocalDateTime primeira = reclamacaoRepository.buscarPrimeiraData();
+        return primeira != null ? YearMonth.from(primeira) : YearMonth.now(clock);
+    }
+
     @Transactional
     public ReclamacaoResponse atualizarStatus(Long id, StatusReclamacao novoStatus, String resolucao) {
         Reclamacao reclamacao = buscarEntidade(id);

@@ -83,8 +83,8 @@
   criarApp('relatorio', {
     data() {
       const meses = ultimosMeses();
-      // O relatório normalmente é do mês que acabou de fechar: começa no mês anterior
-      return { meses, mesSelecionado: meses[1].valor, resumo: {}, painel: null };
+      // O relatório normalmente é do mês que acabou de fechar: começa no mês anterior (se já existir)
+      return { meses, mesSelecionado: (meses[1] || meses[0]).valor, resumo: {}, painel: null };
     },
     mounted() {
       this.carregar();

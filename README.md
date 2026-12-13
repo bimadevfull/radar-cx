@@ -104,7 +104,7 @@ src/main/resources/static → telas em Vue 3 (HTML + JS)
 2. Descompacte e abra a pasta **RadarCX**
 3. Dê dois cliques em **`RadarCX.exe`**: o sistema abre sozinho numa janela própria, como um aplicativo
 
-O Java já vem dentro do pacote. Os dados ficam salvos em `C:\Users\<você>\RadarCX\dados`. Para desligar, feche a janela preta.
+O Java já vem dentro do pacote. A versão Windows **começa zerada**, pronta para cadastrar lojas e reclamações (os dados fictícios aparecem só no modo demonstração, rodando pelo código). Os dados ficam salvos em `C:\Users\<você>\RadarCX\dados`. Para desligar, feche a janela preta.
 
 > Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo**. Isso acontece porque o programa não tem assinatura digital paga, o que é comum em projetos de estudo.
 

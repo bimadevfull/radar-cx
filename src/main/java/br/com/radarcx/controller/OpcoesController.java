@@ -6,6 +6,7 @@ import br.com.radarcx.entity.Canal;
 import br.com.radarcx.entity.GrupoMotivo;
 import br.com.radarcx.entity.Motivo;
 import br.com.radarcx.entity.StatusReclamacao;
+import br.com.radarcx.service.ReclamacaoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,10 +24,17 @@ import java.util.Arrays;
 @Tag(name = "Opções", description = "Listas para os campos de seleção das telas")
 public class OpcoesController {
 
+    private final ReclamacaoService reclamacaoService;
+
+    public OpcoesController(ReclamacaoService reclamacaoService) {
+        this.reclamacaoService = reclamacaoService;
+    }
+
     @GetMapping
-    @Operation(summary = "Canais, motivos (com o grupo), grupos e status")
+    @Operation(summary = "Primeiro mês com dados, canais, motivos (com o grupo), grupos e status")
     public OpcoesResponse listar() {
         return new OpcoesResponse(
+                reclamacaoService.primeiroMes().toString(),
                 Arrays.stream(Canal.values()).map(c -> new Opcao(c.name(), c.getDescricao(), null)).toList(),
                 Arrays.stream(Motivo.values())
                         .map(m -> new Opcao(m.name(), m.getDescricao(), m.getGrupo().getDescricao())).toList(),

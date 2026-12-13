@@ -51,6 +51,10 @@ public interface ReclamacaoRepository extends JpaRepository<Reclamacao, Long> {
     // Tudo que ainda não foi resolvido, da mais antiga para a mais nova
     List<Reclamacao> findByStatusNotOrderByDataAberturaAsc(StatusReclamacao status);
 
+    // Data da reclamação mais antiga (null se ainda não tem nenhuma)
+    @Query("SELECT MIN(r.dataAbertura) FROM Reclamacao r")
+    LocalDateTime buscarPrimeiraData();
+
     boolean existsByLojaId(Long lojaId);
 
     boolean existsByTicket(String ticket);

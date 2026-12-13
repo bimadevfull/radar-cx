@@ -13,6 +13,7 @@ import br.com.radarcx.repository.ResumoMensalRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,8 +33,12 @@ import java.util.Random;
  *
  * Gera 5 meses fechados + o mês atual até hoje. O Random usa semente fixa:
  * os números saem sempre iguais, o que ajuda a apresentar o projeto.
+ *
+ * Só roda com radarcx.dados-exemplo=true (modo demonstração).
+ * Na versão .exe fica desligado: o sistema começa zerado para uso real.
  */
 @Component
+@ConditionalOnProperty(name = "radarcx.dados-exemplo", havingValue = "true")
 public class CargaInicialDados implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(CargaInicialDados.class);
