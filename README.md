@@ -68,8 +68,9 @@ O Radar CX resolve essa parte:
 - Reclamação **resolvida não pode mais ser alterada**.
 
 **Meses**
-- O sistema começa em **dezembro de 2026**. Os meses anteriores ficam nos relatórios antigos, fora do sistema.
-- Quando um mês termina, o botão **Criar mês** abre o próximo (ex.: janeiro de 2027). Não dá para criar meses muito à frente.
+- **Novembro de 2026** é um mês de **teste**, com dados fictícios, para conferir as telas e os relatórios.
+- **Dezembro de 2026** começa **zerado**: é o primeiro mês de uso real. Meses anteriores ficam nos relatórios antigos, fora do sistema.
+- O botão **Criar mês** abre o próximo mês (ex.: janeiro de 2027) quando você quiser.
 - Só é possível cadastrar ou importar reclamação de um mês que já foi criado.
 
 **Análise**
@@ -109,7 +110,7 @@ src/main/resources/static → telas em Vue 3 (HTML + JS)
 2. Descompacte e abra a pasta **RadarCX**
 3. Dê dois cliques em **`RadarCX.exe`**: o sistema abre sozinho numa janela própria, como um aplicativo
 
-O Java já vem dentro do pacote. A versão Windows **começa zerada**, pronta para cadastrar lojas e reclamações (os dados fictícios aparecem só no modo demonstração, rodando pelo código). Os dados ficam salvos em `C:\Users\<você>\RadarCX\dados`. Para desligar, feche a janela preta.
+O Java já vem dentro do pacote. A versão Windows abre com **novembro de 2026 como mês de teste** (dados fictícios) e **dezembro de 2026 zerado**, pronto para o uso. Os dados ficam salvos em `C:\Users\<você>\RadarCX\dados`. Para desligar, feche a janela preta.
 
 > Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo**. Isso acontece porque o programa não tem assinatura digital paga, o que é comum em projetos de estudo.
 

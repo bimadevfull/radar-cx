@@ -69,10 +69,17 @@ function ultimosMeses() {
   return MESES.slice();
 }
 
-/** Cria o próximo mês (ex.: depois de fechar dezembro, cria janeiro) e recarrega a tela. */
+/** Nome do próximo mês a ser criado ("Janeiro de 2027"), a partir do último mês criado. */
+function nomeProximoMes() {
+  if (!MESES.length) return 'o primeiro mês';
+  const { ano, mes } = lerMes(MESES[0].valor);
+  const proximo = new Date(ano, mes, 1); // mes já é 1-12, então isto é o mês seguinte
+  return NOMES_MESES[proximo.getMonth()] + ' de ' + proximo.getFullYear();
+}
+
+/** Cria o próximo mês (ex.: depois de dezembro, cria janeiro) e recarrega a tela. */
 async function criarMes() {
-  const ultimo = MESES[0];
-  if (!confirm(`Criar o mês seguinte a ${ultimo ? ultimo.nome : 'hoje'}?`)) return;
+  if (!confirm(`Criar o mês ${nomeProximoMes()}?\n\nMeses já criados: ${MESES.map(m => m.nome).join(', ')}`)) return;
   try {
     const novo = await api('POST', '/api/meses');
     avisar(`${novo.nome} criado.`);
@@ -214,7 +221,7 @@ async function criarApp(paginaAtual, definicao) {
   }
   const app = Vue.createApp(definicao);
   // Assim os templates podem usar {{ fmtDataHora(...) }}, classeStatus(...), destacar(...) etc.
-  Object.assign(app.config.globalProperties, { fmtData, fmtDataHora, fmtNumero, classeStatus, destacar, avisar, criarMes });
+  Object.assign(app.config.globalProperties, { fmtData, fmtDataHora, fmtNumero, classeStatus, destacar, avisar, criarMes, nomeProximoMes });
   app.mount('#app');
   return app;
 }

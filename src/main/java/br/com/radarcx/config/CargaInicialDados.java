@@ -32,7 +32,8 @@ import java.util.Random;
  * Popula o banco com dados FICTÍCIOS na primeira vez que a aplicação sobe,
  * para as telas e os relatórios já abrirem com informação.
  *
- * Gera os meses desde o início do sistema (no máximo 5 para trás) + o mês atual até hoje. O Random usa semente fixa:
+ * O primeiro mês do sistema (novembro de 2026) recebe reclamações fictícias, como mês de TESTE.
+ * Os meses seguintes até hoje (dezembro) são criados ZERADOS, para o uso real. O Random usa semente fixa:
  * os números saem sempre iguais, o que ajuda a apresentar o projeto.
  *
  * Só roda com radarcx.dados-exemplo=true (modo demonstração).
@@ -143,20 +144,18 @@ public class CargaInicialDados implements CommandLineRunner {
         LocalDateTime agora = LocalDateTime.now(clock);
         YearMonth atual = YearMonth.from(agora);
         int total = 0;
-        // Nenhum mês antes do início do sistema
-        YearMonth primeiro = atual.minusMonths(5);
-        if (inicioOperacao.mes().isPresent() && primeiro.isBefore(inicioOperacao.mes().get())) {
-            primeiro = inicioOperacao.mes().get();
-        }
-        for (YearMonth mes = primeiro; mes.isBefore(atual); mes = mes.plusMonths(1)) {
-            total += gerarMes(mes, lojas, 36 + random.nextInt(16), agora);
-            salvarResumo(mes, mes.equals(atual.minusMonths(1)));
-        }
-        // Mês atual: proporcional aos dias que já passaram
-        total += gerarMes(atual, lojas, Math.max(5, agora.getDayOfMonth() * 42 / 30), agora);
-        salvarResumo(atual, false);
+        // Mês de teste = primeiro mês do sistema (novembro de 2026), completo e já fechado
+        YearMonth mesTeste = inicioOperacao.mes().orElse(atual.minusMonths(1));
+        total += gerarMes(mesTeste, lojas, 40 + random.nextInt(10), agora);
+        salvarResumo(mesTeste, true);
 
-        log.info("Dados fictícios carregados: {} lojas e {} reclamações.", lojas.size(), total);
+        // Do mês seguinte até hoje: meses criados, mas ZERADOS (uso real)
+        for (YearMonth mes = mesTeste.plusMonths(1); !mes.isAfter(atual); mes = mes.plusMonths(1)) {
+            resumoMensalRepository.save(new ResumoMensal(mes.getYear(), mes.getMonthValue()));
+        }
+
+        log.info("Dados de teste carregados em {}: {} lojas e {} reclamações. Meses seguintes começam zerados.",
+                mesTeste, lojas.size(), total);
     }
 
     private int gerarMes(YearMonth mes, List<Loja> lojas, int quantidade, LocalDateTime agora) {
