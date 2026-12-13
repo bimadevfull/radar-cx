@@ -81,6 +81,7 @@ O Radar CX resolve essa parte:
 - **springdoc-openapi** (Swagger)
 - **JUnit 5, Mockito e AssertJ**
 - **Maven** (com Maven Wrapper)
+- **jpackage** e **GitHub Actions** para gerar o executável Windows com Java embutido
 
 ## 📁 Organização do código
 
@@ -96,6 +97,18 @@ src/main/java/br/com/radarcx
 
 src/main/resources/static → telas em Vue 3 (HTML + JS)
 ```
+
+## Baixar e usar no Windows (sem instalar nada)
+
+1. Vá em **[Releases](https://github.com/bimadevfull/radar-cx/releases/latest)** e baixe o **`RadarCX-windows.zip`**
+2. Descompacte e abra a pasta **RadarCX**
+3. Dê dois cliques em **`RadarCX.exe`**: o navegador abre sozinho em http://localhost:8080
+
+O Java já vem dentro do pacote. Os dados ficam salvos em `C:\Users\<você>\RadarCX\dados`. Para desligar, feche a janela preta.
+
+> Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo**. Isso acontece porque o programa não tem assinatura digital paga, o que é comum em projetos de estudo.
+
+**Gerar o .exe você mesmo** (com JDK 21): `.\scripts\gerar-exe.ps1`. O resultado fica em `target\RadarCX-windows.zip`. A cada nova tag `v*`, o GitHub Actions gera e publica o pacote automaticamente.
 
 ## Como rodar
 
